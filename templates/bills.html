@@ -46,7 +46,7 @@
                     <th>Type</th>
                     <th>Customer</th>
                     <th>Phone</th>
-                    <th>Subtotal</th>
+                    <th>Total before discount</th>
                     <th>Discount</th>
                     <th>Tax</th>
                     <th>Total</th>
@@ -62,7 +62,7 @@
                     <td><span class="badge {% if b.bill_type == 'rental' %}badge-success{% else %}badge-info{% endif %}">{{ 'Rental' if b.bill_type == 'rental' else 'Sale' }}</span></td>
                     <td>{{ b.customer_name }}</td>
                     <td>{{ b.customer_phone }}</td>
-                    <td>₹{{ "%.2f"|format(b.subtotal) }}</td>
+                    <td>₹{{ "%.2f"|format(b.gross_subtotal) }}</td>
                     <td>{% if b.total_discount_amount > 0 %}₹{{ "%.2f"|format(b.total_discount_amount) }}{% else %}—{% endif %}</td>
                     <td>{% if b.tax_amount > 0 %}+₹{{ "%.2f"|format(b.tax_amount) }}{% else %}—{% endif %}</td>
                     <td><strong>₹{{ "%.2f"|format(b.total) }}</strong></td>

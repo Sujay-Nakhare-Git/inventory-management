@@ -141,6 +141,7 @@ Inventory Management System helps manage day-to-day boutique operations in one p
 - Auto-open thermal print window right after bill generation
 - Optional backend WhatsApp notification to billed customer (if phone is present and API is configured)
 - View bill history and bill details
+- Bills History shows **Total before discount** as the stored bill subtotal plus the sum of itemised discounts. The Discount column includes both itemised and additional bill-level discounts.
 
 ### Returns Workflow
 

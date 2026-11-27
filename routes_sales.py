@@ -20,9 +20,12 @@ def bills_list():
             selected_month = ""
     
     query = (
-        "SELECT b.*, COALESCE(b.discount_amount, 0) + COALESCE(("
-        "SELECT SUM(bi.discount_amount) FROM bill_items bi WHERE bi.bill_id = b.id"
-        "), 0) AS total_discount_amount FROM bills b WHERE 1=1"
+        "SELECT b.*, b.subtotal + COALESCE(d.item_discount_total, 0) AS gross_subtotal, "
+        "COALESCE(b.discount_amount, 0) + COALESCE(d.item_discount_total, 0) "
+        "AS total_discount_amount FROM bills b LEFT JOIN ("
+        "SELECT bill_id, SUM(discount_amount) AS item_discount_total "
+        "FROM bill_items GROUP BY bill_id"
+        ") d ON d.bill_id = b.id WHERE 1=1"
     )
     params = []
     
