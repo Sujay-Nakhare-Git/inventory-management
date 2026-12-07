@@ -31,7 +31,7 @@
             <label for="payment_method">Payment Method</label>
             <select id="payment_method" name="payment_method" class="input" required>
                 {% for method in payment_methods %}
-                <option {% if request.form.get('payment_method', 'Cash') == method %}selected{% endif %}>{{ method }}</option>
+                <option {% if request.form.get('payment_method', 'UPI') == method %}selected{% endif %}>{{ method }}</option>
                 {% endfor %}
             </select>
         </div>
