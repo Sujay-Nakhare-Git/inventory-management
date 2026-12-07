@@ -59,7 +59,7 @@
                 {% for b in bills %}
                 <tr>
                     <td><strong>{{ display_bill_ref(b) }}</strong></td>
-                    <td><span class="badge {% if b.bill_type == 'rental' %}badge-success{% else %}badge-info{% endif %}">{{ 'Rental' if b.bill_type == 'rental' else 'Sale' }}</span></td>
+                    <td><span class="badge {% if b.bill_type == 'rental' %}badge-success{% else %}badge-info{% endif %}">{{ b.bill_type|capitalize }}</span></td>
                     <td>{{ b.customer_name }}</td>
                     <td>{{ b.customer_phone }}</td>
                     <td>₹{{ "%.2f"|format(b.gross_subtotal) }}</td>
@@ -70,7 +70,7 @@
                     <td>{{ b.created_at | istdatetime }}</td>
                     <td class="actions">
                         <a href="{{ url_for('bill_detail', bill_id=b.id) }}" class="btn btn-sm">View</a>
-                        <a href="{{ url_for('new_refund', bill_id=b.id) }}" class="btn btn-sm btn-outline" title="Refund/Exchange">🔄</a>
+                        {% if b.bill_type != 'alteration' %}<a href="{{ url_for('new_refund', bill_id=b.id) }}" class="btn btn-sm btn-outline" title="Refund/Exchange">🔄</a>{% endif %}
                         <form method="POST" action="{{ url_for('delete_bill', bill_id=b.id) }}" style="display:inline" onsubmit="return confirm('Delete Bill {{ display_bill_ref(b) }}? Stock will be restored.')">
                             <button type="submit" class="btn btn-sm btn-danger">✕</button>
                         </form>

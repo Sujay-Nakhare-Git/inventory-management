@@ -664,7 +664,7 @@ def export_sales():
     query = (
         "SELECT b.id, b.bill_number, b.customer_name, b.customer_phone, b.subtotal, "
         "b.discount_percent, b.discount_amount, b.tax_percent, b.tax_amount, "
-        "b.total, b.payment_method, b.created_at "
+        "b.total, b.payment_method, b.created_at, b.bill_type "
         "FROM bills b WHERE 1=1"
     )
     params = []
@@ -679,13 +679,15 @@ def export_sales():
     writer = csv.writer(output)
     writer.writerow(["Bill #", "Customer", "Phone", "Subtotal (₹)",
                      "Discount (₹)", "Discount Rate %", "Tax %", "Tax (₹)",
-                     "Total (₹)", "Payment Method", "Date", "Items"])
+                     "Total (₹)", "Payment Method", "Date", "Items", "Bill Type"])
 
     for b in bills:
         items = db.execute(
             "SELECT product_name, quantity, unit_price, total_price "
             "FROM bill_items WHERE bill_id = ?", (b["id"],)
         ).fetchall()
+        if b["bill_type"] == "alteration":
+            items = get_alteration_bill_items(db, b["id"])
         items_str = "; ".join(
             f"{it['product_name']} x{it['quantity']} @₹{it['unit_price']}"
             for it in items
@@ -694,7 +696,7 @@ def export_sales():
             b["bill_number"] or f"#{b['id']}", b["customer_name"] or "Walk-in", b["customer_phone"] or "",
             b["subtotal"], b["discount_amount"], b["discount_percent"],
             b["tax_percent"], b["tax_amount"], b["total"],
-            b["payment_method"], b["created_at"], items_str,
+            b["payment_method"], b["created_at"], items_str, b["bill_type"],
         ])
 
     filename = f"sales_{date or 'all'}.csv"

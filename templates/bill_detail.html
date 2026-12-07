@@ -6,15 +6,23 @@
 <div class="page-header no-print">
     <h2>Bill {{ display_bill_ref(bill) }}</h2>
     <div>
-        {% if bill.bill_type != 'rental' %}
+        {% if bill.bill_type not in ['rental', 'alteration'] %}
         <a href="{{ url_for('new_refund', bill_id=bill.id) }}" class="btn btn-outline">🔄 Refund / Exchange</a>
         {% endif %}
-        <a href="{{ url_for('edit_bill', bill_id=bill.id) }}" class="btn btn-outline">✏️ Edit Details</a>
+        {% if bill.bill_type != 'alteration' or can('bills') %}<a href="{{ url_for('edit_bill', bill_id=bill.id) }}" class="btn btn-outline">✏️ Edit Details</a>{% endif %}
         <a href="{{ url_for('bill_thermal_print', bill_id=bill.id) }}" class="btn btn-primary" target="_blank" rel="noopener">Print</a>
+        {% if bill.bill_type != 'alteration' or can('bills') %}
         <form method="POST" action="{{ url_for('delete_bill', bill_id=bill.id) }}" style="display:inline" onsubmit="return confirm('Delete this bill? Stock will be restored.')">
             <button type="submit" class="btn btn-danger">Delete Bill</button>
         </form>
+        {% endif %}
+        {% if bill.bill_type == 'alteration' and can('alteration_summary') %}
+        <a href="{{ url_for('admin_alteration_summary') }}" class="btn btn-outline">← Back to Alteration Summary</a>
+        {% elif bill.bill_type == 'alteration' and can('alteration_billing') %}
+        <a href="{{ url_for('alteration_bill') }}" class="btn btn-outline">New Alteration Bill</a>
+        {% else %}
         <a href="{{ url_for('bills_list') }}" class="btn btn-outline">← Back</a>
+        {% endif %}
     </div>
 </div>
 
@@ -30,6 +38,7 @@
         </div>
         <div class="invoice-meta">
             <p><strong>Bill {{ display_bill_ref(bill) }}</strong></p>
+            {% if bill.bill_type == 'alteration' %}<p><strong>Alteration Bill</strong></p>{% endif %}
             <p>{{ bill.created_at | istdatetime }}</p>
             <p>Payment: {{ bill.payment_method }}</p>
             {% if payment_breakdown and payment_breakdown|length > 1 %}
@@ -61,7 +70,7 @@
         <thead>
             <tr>
                 <th>#</th>
-                <th>Product</th>
+                <th>{{ 'Alteration Done' if bill.bill_type == 'alteration' else 'Product' }}</th>
                 <th>Size</th>
                 <th>Qty</th>
                 <th>Unit Price</th>
@@ -125,7 +134,7 @@
 
     <div class="invoice-footer">
         <p>Thank you for shopping at <strong>Gulmohar by Ankita</strong> — Handpicked Apparel!</p>
-        <p style="margin-top: 0.5rem; font-size: 0.9rem;">No Returns, Exchange with 1 week. For exchange keep the tags on</p>
+        {% if bill.bill_type != 'alteration' %}<p style="margin-top: 0.5rem; font-size: 0.9rem;">No Returns, Exchange with 1 week. For exchange keep the tags on</p>{% endif %}
     </div>
 </div>
 
@@ -141,6 +150,7 @@
     </div>
     <div class="t-sep"></div>
     <div class="t-row"><span>Bill #</span><span>{{ display_bill_ref(bill) }}</span></div>
+    {% if bill.bill_type == 'alteration' %}<div class="t-center">Alteration Bill</div>{% endif %}
     <div class="t-row"><span>Date</span><span>{{ bill.created_at | istdatetime }}</span></div>
     <div class="t-row"><span>Pay</span><span>{{ bill.payment_method }}</span></div>
     {% if total_discount > 0 %}
@@ -195,8 +205,10 @@
     <div class="t-sep"></div>
     <div class="t-center t-thanks">Thank you!</div>
     <div class="t-center t-thanks">Visit again</div>
+    {% if bill.bill_type != 'alteration' %}
     <div class="t-center t-thanks">No Returns, Exchange with 1 week.</div>
     <div class="t-center t-thanks">For exchange keep the tags on</div>
+    {% endif %}
     <div class="t-feed">&nbsp;</div>
 </div>
 

@@ -1,5 +1,23 @@
 # Release Notes
 
+## v4.0.0 - 2026-12-07
+
+### Alteration Billing
+- Added Alteration Bill to the sidebar for recording one or more alteration descriptions and prices.
+- Alteration bills capture customer name, 10-digit phone number, and payment method, and use the existing bill numbering and printable receipt formats.
+- Alteration bills do not change product inventory and do not support product refunds or exchanges.
+- Added an Admin Alteration Summary with month-wise and all-time bill counts and income, plus bill history.
+- Included alteration income in Dashboard, Daily Summary, Profit & Loss, Sales Summary, and sales CSV exports. Alteration services have no product cost; related business costs can be tracked as expenses.
+- Added separate staff permissions for Alteration Bill and Alteration Summary.
+
+### Billing and Item Price Lookup
+- Bills History now labels the amount before discounts as **Total before discount**, including itemised discounts in that amount. The Discount column includes itemised and additional bill-level discounts.
+- Item Price Lookup now shows historical sold prices and recorded item discounts for the searched SKU and its linked size variants, including exchange replacements.
+
+### Compatibility
+- Existing sales, rental, refund, exchange, and inventory workflows remain available.
+- Existing bills retain their current records and numbering.
+
 ## v3.0.0 - 2026-08-21
 
 ### Rentals

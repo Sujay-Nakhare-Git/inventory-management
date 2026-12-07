@@ -72,5 +72,35 @@
         </table>
     </div>
 </div>
+
+<div class="card">
+    <h3 class="card-title">Previously Sold Prices</h3>
+    <p class="page-desc">Sales and exchange replacements of this item and its linked size variants. Sold price is per piece after any recorded item discount (bill-level discounts are not included).</p>
+    {% if sold_items %}
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr><th>Bill #</th><th>Date</th><th>Code</th><th>Size</th><th>Qty</th><th>Unit Price (Rs.)</th><th>Item Discount (Rs.)</th><th>Sold Price / Piece (Rs.)</th></tr>
+            </thead>
+            <tbody>
+                {% for item in sold_items %}
+                <tr>
+                    <td>{{ item.bill_number or '-' }}</td>
+                    <td>{{ item.created_at | istdatetime }}</td>
+                    <td>{{ item.sku or '-' }}{% if item.sku == product.sku %} <span class="badge badge-info">This item</span>{% endif %}</td>
+                    <td>{{ item.size or '-' }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>{{ "%.2f"|format(item.unit_price) }}</td>
+                    <td>{% if item.discount_amount and item.discount_amount > 0 %}-{{ "%.2f"|format(item.discount_amount) }} ({{ "%.2f"|format(item.discount_percent or 0) }}%){% else %}-{% endif %}</td>
+                    <td><strong>{{ "%.2f"|format(item.sold_price) }}</strong></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="page-desc">No sales or exchange replacements found for this item or its linked sizes.</p>
+    {% endif %}
+</div>
 {% endif %}
 {% endblock %}

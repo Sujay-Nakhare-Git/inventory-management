@@ -7,6 +7,15 @@
 </div>
 
 <div class="stats-grid">
+    {% if can('alteration_summary') %}
+    <div class="card stat-card stat-blue" style="text-align:left;">
+        <div class="card-title">Alteration Summary</div>
+        <p class="page-desc">Monthly and all-time alteration income and bills.</p>
+        <div style="margin-top:1rem;">
+            <a href="{{ url_for('admin_alteration_summary') }}" class="btn btn-primary">Open Alteration Summary</a>
+        </div>
+    </div>
+    {% endif %}
 
     {% if can('daily_summary') %}
     <div class="card stat-card stat-blue" style="text-align:left;">

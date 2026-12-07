@@ -129,6 +129,7 @@
         <div class="line"></div>
 
         <div class="row"><span>Bill</span><span>{{ display_bill_ref(bill) }}</span></div>
+        {% if bill.bill_type == 'alteration' %}<div class="left">Alteration Bill</div>{% endif %}
         <div class="row"><span>Date</span><span>{{ bill.created_at | billdate }}</span></div>
         <div class="row"><span>Pay</span><span>{{ bill.payment_method }}</span></div>
         {% if payment_breakdown and payment_breakdown|length > 1 %}
@@ -207,8 +208,10 @@
 
         <div class="row total"><span>{% if bill.bill_type == 'rental' and bill.deposit_returned and bill.deposit_returned > 0 %}NET AMOUNT{% else %}TOTAL{% endif %}</span><span>Rs {{ "%.2f"|format(bill.total - bill.deposit_returned if bill.bill_type == 'rental' else bill.total) }}</span></div>
         <div class="line"></div>
+        {% if bill.bill_type != 'alteration' %}
         <div class="center small">No Returns, Exchange within 1 week.</div>
         <div class="center small">(For exchange keep the tags on)</div>
+        {% endif %}
         <div class="center small">Thank you..!!</div>
         <div class="center small">Visit again</div>
         <div class="feed">&nbsp;</div>

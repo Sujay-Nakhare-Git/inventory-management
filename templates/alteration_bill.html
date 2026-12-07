@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Alteration Bill - Gulmohar by Ankita{% endblock %}
+{% block content %}
+<div class="page-header"><h2>Alteration Bill</h2></div>
+<div class="card">
+    <form method="POST">
+        <div class="form-group">
+            <label for="customer_name">Customer Name</label>
+            <input id="customer_name" name="customer_name" class="input" value="{{ request.form.get('customer_name', '') }}" required>
+        </div>
+        <div class="form-group">
+            <label for="customer_phone">Phone Number</label>
+            <input id="customer_phone" name="customer_phone" class="input" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" value="{{ request.form.get('customer_phone', '') }}" required>
+        </div>
+        <div class="table-wrapper">
+            <table>
+                <thead><tr><th>Alteration Done</th><th>Price (Rs.)</th><th>Action</th></tr></thead>
+                <tbody id="alteration-entries">
+                    {% for entry in entries %}
+                    <tr>
+                        <td><textarea name="description" class="input" aria-label="Alteration done" required>{{ entry.description }}</textarea></td>
+                        <td><input name="price" class="input" aria-label="Alteration price" type="number" min="0.01" step="0.01" value="{{ entry.price }}" required></td>
+                        <td><button type="button" class="btn btn-outline remove-entry">Remove</button></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <button type="button" id="add-alteration" class="btn btn-outline">+ Add Alteration</button>
+        <div class="form-group">
+            <label for="payment_method">Payment Method</label>
+            <select id="payment_method" name="payment_method" class="input" required>
+                {% for method in payment_methods %}
+                <option {% if request.form.get('payment_method', 'Cash') == method %}selected{% endif %}>{{ method }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <p>Total: Rs.<strong id="alteration-total">0.00</strong></p>
+        <button type="submit" class="btn btn-primary">Generate Bill</button>
+    </form>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(() => {
+    const entries = document.getElementById('alteration-entries');
+    const rowTemplate = entries.rows[0].cloneNode(true);
+    const updateTotal = () => {
+        const total = Array.from(entries.querySelectorAll('[name="price"]'))
+            .reduce((sum, input) => sum + Math.round((Number(input.value) || 0) * 100), 0);
+        document.getElementById('alteration-total').textContent = (total / 100).toFixed(2);
+    };
+    document.getElementById('add-alteration').addEventListener('click', () => {
+        const row = rowTemplate.cloneNode(true);
+        row.querySelectorAll('input, textarea').forEach(input => { input.value = ''; });
+        entries.appendChild(row);
+    });
+    entries.addEventListener('click', event => {
+        if (event.target.closest('.remove-entry') && entries.rows.length > 1) {
+            event.target.closest('tr').remove();
+            updateTotal();
+        }
+    });
+    entries.addEventListener('input', updateTotal);
+    updateTotal();
+})();
+</script>
+{% endblock %}

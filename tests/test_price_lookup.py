@@ -12,12 +12,24 @@ class PriceLookupTests(unittest.TestCase):
     def setUp(self):
         self.db = sqlite3.connect(":memory:")
         self.db.row_factory = sqlite3.Row
+        self.db.executescript("""
+            CREATE TABLE products (
+                id INTEGER PRIMARY KEY, name TEXT, sku TEXT, size TEXT, color TEXT,
+                cost_price REAL, selling_price REAL, product_group_id INTEGER
+            );
+            CREATE TABLE bills (
+                id INTEGER PRIMARY KEY, bill_number TEXT, bill_type TEXT,
+                payment_method TEXT, created_at TEXT
+            );
+            CREATE TABLE bill_items (
+                id INTEGER PRIMARY KEY, bill_id INTEGER, product_id INTEGER,
+                product_name TEXT, quantity INTEGER, unit_price REAL,
+                discount_percent REAL, discount_amount REAL, total_price REAL
+            );
+        """)
         self.db.execute(
-            "CREATE TABLE products (name TEXT, sku TEXT, size TEXT, color TEXT, "
-            "cost_price REAL, selling_price REAL)"
-        )
-        self.db.execute(
-            "INSERT INTO products VALUES (?, ?, ?, ?, ?, ?)",
+            "INSERT INTO products (id, name, sku, size, color, cost_price, selling_price) "
+            "VALUES (1, ?, ?, ?, ?, ?, ?)",
             ("Test item", "KUR-001", "M", "Blue", 100, 175),
         )
         self.user = {
@@ -103,6 +115,61 @@ class PriceLookupTests(unittest.TestCase):
                 self.assertIsNone(context["product"])
                 if sku:
                     self.assertIn("No item found for code", html)
+
+    def test_shows_sold_prices_for_searched_item_and_linked_sizes(self):
+        self.db.execute("UPDATE products SET product_group_id = 1")
+        self.db.executemany(
+            "INSERT INTO products (id, name, sku, size, cost_price, selling_price, product_group_id) "
+            "VALUES (?, ?, ?, ?, 100, 175, ?)",
+            [(2, "Test item", "KUR-002", "L", 1), (3, "Other item", "KUR-003", "L", None)],
+        )
+        self.db.executemany(
+            "INSERT INTO bills (id, bill_number, bill_type, payment_method, created_at) "
+            "VALUES (?, ?, ?, ?, ?)",
+            [
+                (1, "G001", "sale", "Cash", "2026-12-01 10:00:00"),
+                (2, "G002", "sale", "UPI", "2026-12-02 10:00:00"),
+                (3, "G003", "sale", "Cash", "2026-12-03 10:00:00"),
+                (4, "G004", "sale", "Exchange", "2026-12-04 10:00:00"),
+            ],
+        )
+        self.db.executemany(
+            "INSERT INTO bill_items (bill_id, product_id, product_name, quantity, unit_price, "
+            "discount_percent, discount_amount, total_price) VALUES (?, ?, ?, ?, 175, ?, ?, ?)",
+            [
+                (1, 1, "KUR-001", 1, 0, 0, 175),
+                (2, 2, "KUR-002", 2, 10, 35, 315),
+                (3, 3, "KUR-003", 1, 20, 35, 140),
+                (4, 2, "KUR-002", 1, 0, 0, 175),
+            ],
+        )
+
+        html, context = self.lookup("KUR-002")
+        sold = [(row["bill_number"], row["sku"], row["size"]) for row in context["sold_items"]]
+        self.assertEqual(sold, [
+            ("G004", "KUR-002", "L"),
+            ("G002", "KUR-002", "L"),
+            ("G001", "KUR-001", "M"),
+        ])
+        self.assertEqual(context["sold_items"][0]["sold_price"], Decimal("175.00"))
+        self.assertEqual(context["sold_items"][1]["sold_price"], Decimal("157.50"))
+        self.assertIn("Previously Sold Prices", html)
+        self.assertIn("-35.00 (10.00%)", html)
+        self.assertIn("157.50", html)
+        self.assertNotIn("G003", html)
+        self.assertIn("G004", html)
+        self.assertIn("Sales and exchange replacements", html)
+
+    def test_unlinked_item_shows_only_its_own_sales(self):
+        self.db.execute("INSERT INTO products (id, sku, size, product_group_id) VALUES (2, 'KUR-002', 'L', NULL)")
+        self.db.execute("INSERT INTO bills VALUES (1, 'G001', 'sale', 'Cash', '2026-12-01')")
+        self.db.execute(
+            "INSERT INTO bill_items (bill_id, product_id, product_name, quantity, unit_price, "
+            "discount_percent, discount_amount, total_price) VALUES (1, 2, 'KUR-002', 1, 175, 0, 0, 175)"
+        )
+        html, context = self.lookup()
+        self.assertEqual(context["sold_items"], [])
+        self.assertIn("No sales or exchange replacements found for this item or its linked sizes.", html)
 
     def test_permission_controls_route_and_admin_link(self):
         response = self.client.get("/admin")

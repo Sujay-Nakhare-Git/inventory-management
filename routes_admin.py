@@ -18,16 +18,37 @@ def admin_price_lookup():
     sku = request.args.get("sku", "").strip().upper()
     product = None
     price_steps = []
+    sold_items = []
     difference = None
     selling_profit_percent = None
 
     if sku:
-        product = get_db().execute(
-            "SELECT name, sku, size, color, cost_price, selling_price "
+        db = get_db()
+        product = db.execute(
+            "SELECT id, name, sku, size, color, cost_price, selling_price, product_group_id "
             "FROM products WHERE UPPER(sku) = ? LIMIT 1",
             (sku,),
         ).fetchone()
         if product:
+            rows = db.execute(
+                "SELECT b.bill_number, b.created_at, COALESCE(p.sku, bi.product_name) AS sku, "
+                "p.size, bi.quantity, bi.unit_price, bi.discount_percent, "
+                "bi.discount_amount, bi.total_price "
+                "FROM bill_items bi "
+                "JOIN bills b ON b.id = bi.bill_id "
+                "LEFT JOIN products p ON p.id = bi.product_id "
+                "WHERE (bi.product_id = ? OR (? IS NOT NULL AND p.product_group_id = ?)) "
+                "AND COALESCE(b.bill_type, 'sale') = 'sale' "
+                "ORDER BY b.created_at DESC, bi.id DESC",
+                (product["id"], product["product_group_id"], product["product_group_id"]),
+            ).fetchall()
+            for row in rows:
+                item = dict(row)
+                quantity = Decimal(str(item["quantity"] or 0))
+                item["sold_price"] = (
+                    Decimal(str(item["total_price"] or 0)) / quantity
+                ).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP) if quantity else Decimal("0")
+                sold_items.append(item)
             cost = Decimal(str(product["cost_price"]))
             selling = Decimal(str(product["selling_price"]))
             difference = selling - cost
@@ -47,7 +68,7 @@ def admin_price_lookup():
 
     return render_template(
         "price_lookup.html", sku=sku, product=product,
-        difference=difference, price_steps=price_steps,
+        difference=difference, price_steps=price_steps, sold_items=sold_items,
         selling_profit_percent=selling_profit_percent,
     )
 
@@ -145,6 +166,11 @@ def admin_sales_summary():
         return redirect(url_for("admin", next=url_for("admin_sales_summary")))
 
     db = get_db()
+    revenue_totals = db.execute(
+        "SELECT COALESCE(SUM(total), 0) AS total, "
+        "COALESCE(SUM(CASE WHEN bill_type = 'alteration' THEN total ELSE 0 END), 0) AS alterations "
+        "FROM bills"
+    ).fetchone()
     top_selling_category = db.execute(
         "SELECT COALESCE(c.name, 'Uncategorized') as name, "
         "COALESCE(SUM(bi.quantity), 0) as sold_qty, "
@@ -203,7 +229,36 @@ def admin_sales_summary():
         top_selling_category=top_selling_category,
         top_selling_size=top_selling_size,
         sales_breakdown=sales_breakdown,
+        revenue_totals=revenue_totals,
     )
+
+
+@app.route("/admin/alteration-summary")
+def admin_alteration_summary():
+    db = get_db()
+    month = request.args.get("month", "").strip()
+    if month:
+        try:
+            datetime.strptime(month, "%Y-%m")
+        except ValueError:
+            flash("Choose a valid month.", "error")
+            return redirect(url_for("admin_alteration_summary"))
+    totals = db.execute(
+        "SELECT COUNT(*) AS bill_count, COALESCE(SUM(total), 0) AS revenue "
+        "FROM bills WHERE bill_type = 'alteration'"
+    ).fetchone()
+    monthly = db.execute(
+        "SELECT substr(created_at, 1, 7) AS month, COUNT(*) AS bill_count, "
+        "COALESCE(SUM(total), 0) AS revenue FROM bills WHERE bill_type = 'alteration' "
+        "GROUP BY substr(created_at, 1, 7) ORDER BY month DESC"
+    ).fetchall()
+    bills = db.execute(
+        "SELECT * FROM bills WHERE bill_type = 'alteration' AND created_at LIKE ? "
+        "ORDER BY created_at DESC, id DESC",
+        (f"{month}%",),
+    ).fetchall()
+    return render_template("alteration_summary.html", totals=totals, monthly=monthly,
+                           bills=bills, selected_month=month)
 
 
 @app.route("/admin/investments")

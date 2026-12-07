@@ -65,6 +65,9 @@ def bill_detail(bill_id):
     if not bill:
         flash("Bill not found.", "error")
         return redirect(url_for("bills_list"))
+    if bill["bill_type"] != "alteration" and not user_can(get_current_user(), "billing", "bills"):
+        flash("You don't have permission to access that bill.", "error")
+        return redirect(url_for("no_access"))
     items = db.execute(
         """
         SELECT bi.*, p.size AS item_size
@@ -74,6 +77,8 @@ def bill_detail(bill_id):
         """,
         (bill_id,),
     ).fetchall()
+    if bill["bill_type"] == "alteration":
+        items = get_alteration_bill_items(db, bill_id)
     refunds = db.execute(
         "SELECT * FROM refunds WHERE bill_id = ? ORDER BY created_at DESC", (bill_id,)
     ).fetchall()
@@ -263,6 +268,9 @@ def bill_thermal_print(bill_id):
     if not bill:
         flash("Bill not found.", "error")
         return redirect(url_for("bills_list"))
+    if bill["bill_type"] != "alteration" and not user_can(get_current_user(), "billing", "bills"):
+        flash("You don't have permission to access that bill.", "error")
+        return redirect(url_for("no_access"))
 
     items = db.execute(
         """
@@ -274,6 +282,8 @@ def bill_thermal_print(bill_id):
         (bill_id,),
     ).fetchall()
     payment_breakdown = parse_bill_payment_breakdown(bill)
+    if bill["bill_type"] == "alteration":
+        items = get_alteration_bill_items(db, bill_id)
     return render_template(
         "bill_thermal.html",
         bill=bill,
@@ -741,6 +751,9 @@ def new_refund(bill_id):
     if not bill:
         flash("Bill not found.", "error")
         return redirect(url_for("bills_list"))
+    if bill["bill_type"] == "alteration":
+        flash("Alteration bills do not support product refunds or exchanges.", "error")
+        return redirect(url_for("bill_detail", bill_id=bill_id))
     items = db.execute(
         "SELECT * FROM bill_items WHERE bill_id = ?", (bill_id,)
     ).fetchall()
@@ -767,6 +780,9 @@ def process_refund():
     if not bill:
         flash("Bill not found.", "error")
         return redirect(url_for("bills_list"))
+    if bill["bill_type"] == "alteration":
+        flash("Alteration bills do not support product refunds or exchanges.", "error")
+        return redirect(url_for("bill_detail", bill_id=bill_id))
 
     bill_items = db.execute(
         "SELECT * FROM bill_items WHERE bill_id = ?", (bill_id,)

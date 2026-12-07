@@ -7,6 +7,10 @@
     <a href="{{ url_for('admin') }}" class="btn btn-outline">← Back to Admin</a>
 </div>
 
+<div class="stats-grid">
+    <div class="card stat-card"><div class="stat-value">Rs.{{ "%.2f"|format(revenue_totals.total) }}</div><div class="stat-label">Total Bill Revenue (including alterations)</div></div>
+    <div class="card stat-card"><div class="stat-value">Rs.{{ "%.2f"|format(revenue_totals.alterations) }}</div><div class="stat-label">Alteration Income</div></div>
+</div>
 {% if sales_breakdown %}
 <div class="stats-grid" style="margin-bottom:1rem;">
     <div class="card stat-card stat-coral" style="text-align:center;">

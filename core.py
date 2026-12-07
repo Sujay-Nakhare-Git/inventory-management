@@ -260,6 +260,14 @@ def init_db():
             FOREIGN KEY (product_id) REFERENCES products(id)
         );
 
+        CREATE TABLE IF NOT EXISTS alteration_items (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            bill_id INTEGER NOT NULL,
+            description TEXT NOT NULL,
+            price REAL NOT NULL,
+            FOREIGN KEY (bill_id) REFERENCES bills(id) ON DELETE CASCADE
+        );
+
         CREATE TABLE IF NOT EXISTS updates (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             title TEXT NOT NULL,
@@ -566,6 +574,16 @@ def get_next_bill_number(db):
 
 
 ALLOWED_PAYMENT_METHODS = {"Cash", "UPI", "Card", "Bank Transfer"}
+
+
+def get_alteration_bill_items(db, bill_id):
+    return db.execute(
+        "SELECT id, bill_id, description AS product_name, description AS item_label, "
+        "NULL AS item_size, 1 AS quantity, price AS unit_price, price AS total_price, "
+        "0 AS discount_amount, 0 AS discount_percent "
+        "FROM alteration_items WHERE bill_id = ? ORDER BY id",
+        (bill_id,),
+    ).fetchall()
 
 
 def _row_get(row, key, default=None):
@@ -903,6 +921,7 @@ MAIN_PERMISSIONS = [
     ("dashboard", "Dashboard"),
     ("sku_size_checker", "Size Availability"),
     ("billing", "New Bill / Billing"),
+    ("alteration_billing", "Alteration Bill"),
 ]
 
 ADMIN_PERMISSIONS = [
@@ -921,6 +940,7 @@ ADMIN_PERMISSIONS = [
     ("dead_stock", "Backlog / Dead Stock"),
     ("inventory_overview", "Inventory Overview"),
     ("sales_summary", "Sales Summary"),
+    ("alteration_summary", "Alteration Summary"),
     ("sales_exhibition", "Sales / Exhibition"),
     ("investments", "Initial Investments"),
     ("labels", "Print Labels"),
@@ -946,9 +966,11 @@ ENDPOINT_PERMISSIONS = {
     "api_products": "billing",
     "api_customers_search": "billing",
     "create_bill": "billing",
+    "alteration_bill": "alteration_billing",
+    "admin_alteration_summary": "alteration_summary",
     "lookup_store_credit": "billing",
-    "bill_detail": ("billing", "bills"),
-    "bill_thermal_print": ("billing", "bills"),
+    "bill_detail": ("billing", "bills", "alteration_billing", "alteration_summary"),
+    "bill_thermal_print": ("billing", "bills", "alteration_billing", "alteration_summary"),
     "rental_deposit_return_receipt": ("billing", "bills"),
     "bills_list": "bills",
     "edit_bill": "bills",
@@ -1134,6 +1156,8 @@ def default_landing_url(user):
         return url_for("dashboard")
     if user_can(user, "billing"):
         return url_for("billing")
+    if user_can(user, "alteration_billing"):
+        return url_for("alteration_bill")
     if user_can(user, "sku_size_checker"):
         return url_for("sku_size_checker")
     if user_can(user, *ADMIN_PERMISSION_KEYS):

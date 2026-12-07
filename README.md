@@ -5,8 +5,9 @@ A modern, lightweight **boutique management web application** built with **Pytho
 ## Key Features
 
 * 📦 **Inventory Management** — Add, edit, delete, categorize, and filter products by category, size, vendor, and availability.
-* **Item Price Lookup** — Under Admin, enter an item code (SKU) to see cost, selling price, and their difference. View profit-on-cost prices at 40%, 50%, 60%, and further 10% steps below the selling price, followed by the exact selling price. Superadmins can grant staff access through the Item Price Lookup permission in Manage Users.
-* 🧾 **Sales & Billing** — Generate bills with discounts, taxes, payment methods, automatic bill numbering, and thermal receipt printing. Product search filters instantly as you type, with case-insensitive partial matches across code, name, category, size, and color. New sales and rental bills require a customer phone number containing exactly 10 digits.
+* **Item Price Lookup** — Under Admin, enter an item code (SKU) to see cost, selling price, and their difference. View profit-on-cost prices at 40%, 50%, 60%, and further 10% steps below the selling price, followed by the exact selling price. It also lists previous sales and exchange replacements of the item and its linked size variants, with any recorded item discount and the per-piece sold price. Superadmins can grant staff access through the Item Price Lookup permission in Manage Users.
+* 🧾 **Sales & Billing** — Generate bills with discounts, taxes, payment methods, automatic bill numbering, and thermal receipt printing. Product search filters instantly as you type, with case-insensitive partial matches across code, name, category, size, and color. New sales and rental bills require a customer phone number containing exactly 10 digits. Bill History shows the total before discounts, including itemised discounts.
+* **Alteration Bill** — Use the sidebar to bill multiple alteration descriptions and prices with a customer name, 10-digit phone number, and payment method. Alterations share sales bill numbering and printable receipts without changing stock. Admin's Alteration Summary shows monthly and all-time income and bill history. Income is included in Dashboard, Daily Summary, Profit & Loss, Sales Summary, and sales CSV exports; alteration services have no product cost and related business costs belong in Expenses. Grant staff the Alteration Bill and/or Alteration Summary permissions in Manage Users. Product refunds/exchanges are not available for alteration bills.
 * 👗 **Rental Management** — Create rental bills with rental duration, daily rent, refundable deposits, rental charges, and deposit-return receipts.
 * 🔄 **Refunds & Exchanges** — Process returns, refunds, and exchanges while automatically restoring inventory.
 * 🏪 **Vendor Management** — Manage vendors and view vendor-wise stock, sales, units sold, and gross profit.
@@ -29,6 +30,15 @@ The project is designed to provide a simple, practical, and centralized solution
 
 
 ## Release Notes
+
+### 4.0.0 — 2026-12-07
+
+- Added Alteration Bill for multiple alteration services with individual prices, customer details, payment method, shared bill numbering, and printable receipts.
+- Added the Admin Alteration Summary with month-wise and all-time totals and bill history.
+- Added alteration income to Dashboard, Daily Summary, Profit & Loss, Sales Summary, and sales CSV exports; alteration bills do not affect stock or product cost.
+- Added separate permissions for creating alteration bills and viewing their summary.
+- Added historical item and linked-size sold prices to Item Price Lookup, including exchange replacements.
+- Updated Bills History to show Total before discount and include itemised discounts in that amount.
 
 ### 3.0.0 — 2026-08-21
 
@@ -106,6 +116,7 @@ Inventory Management System helps manage day-to-day boutique operations in one p
 - Inventory and category management
 - Vendor management with per-vendor sale & stock summary
 - Billing and bill history
+- Alteration billing, receipts, and month-wise/all-time reporting
 - Rental billing with refundable deposits and deposit-return receipts
 - Auto bill numbering in `G001` format
 - Refund and exchange workflow
@@ -165,6 +176,7 @@ Inventory Management System helps manage day-to-day boutique operations in one p
 	- High selling category
 	- High selling size
 	- Detailed category x size sold report in descending order
+- Alteration Summary page with monthly and all-time income and bill history
 
 ## Local Setup
 

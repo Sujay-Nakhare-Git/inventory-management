@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Alteration Summary - Gulmohar by Ankita{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>Alteration Summary</h2>
+    <a href="{{ url_for('admin') }}" class="btn btn-outline">Back to Admin</a>
+</div>
+<div class="stats-grid">
+    <div class="card stat-card"><div class="stat-value">{{ totals.bill_count }}</div><div class="stat-label">All-time Alteration Bills</div></div>
+    <div class="card stat-card"><div class="stat-value">Rs.{{ "%.2f"|format(totals.revenue) }}</div><div class="stat-label">All-time Alteration Income</div></div>
+</div>
+<div class="card">
+    <h3 class="card-title">Month-wise Summary</h3>
+    <div class="table-wrapper"><table>
+        <thead><tr><th>Month</th><th>Bills</th><th>Income (Rs.)</th></tr></thead>
+        <tbody>
+            {% for row in monthly %}
+            <tr><td><a href="{{ url_for('admin_alteration_summary', month=row.month) }}">{{ row.month }}</a></td><td>{{ row.bill_count }}</td><td>{{ "%.2f"|format(row.revenue) }}</td></tr>
+            {% else %}<tr><td colspan="3">No alteration bills yet.</td></tr>{% endfor %}
+        </tbody>
+    </table></div>
+</div>
+<div class="card">
+    <h3 class="card-title">{{ selected_month or 'All-time' }} Alteration Bills</h3>
+    <form method="GET" class="filter-bar">
+        <label for="month">Month</label>
+        <input id="month" name="month" type="month" class="input" value="{{ selected_month }}">
+        <button class="btn btn-primary">Filter</button>
+        <a href="{{ url_for('admin_alteration_summary') }}" class="btn btn-outline">All Time</a>
+    </form>
+    <p>Income for listed bills: Rs.{{ "%.2f"|format(bills|sum(attribute='total')) }}</p>
+    <div class="table-wrapper"><table>
+        <thead><tr><th>Bill #</th><th>Date</th><th>Customer</th><th>Phone</th><th>Payment</th><th>Total (Rs.)</th></tr></thead>
+        <tbody>
+            {% for bill in bills %}
+            <tr>
+                <td><a href="{{ url_for('bill_detail', bill_id=bill.id) }}">{{ display_bill_ref(bill) }}</a></td>
+                <td>{{ bill.created_at|istdatetime }}</td><td>{{ bill.customer_name }}</td><td>{{ bill.customer_phone }}</td>
+                <td>{{ bill.payment_method }}</td><td>{{ "%.2f"|format(bill.total) }}</td>
+            </tr>
+            {% else %}<tr><td colspan="6">No alteration bills for this period.</td></tr>{% endfor %}
+        </tbody>
+    </table></div>
+</div>
+{% endblock %}

@@ -1,4 +1,70 @@
 from core import *  # noqa: F401,F403
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+from math import isfinite
+
+
+@app.route("/alteration-bill", methods=["GET", "POST"])
+def alteration_bill():
+    entries = [{"description": "", "price": ""}]
+    if request.method == "POST":
+        descriptions = request.form.getlist("description")
+        prices = request.form.getlist("price")
+        entries = [
+            {"description": description, "price": prices[index] if index < len(prices) else ""}
+            for index, description in enumerate(descriptions)
+        ]
+        name = request.form.get("customer_name", "").strip()
+        phone = request.form.get("customer_phone", "").strip()
+        payment_method = request.form.get("payment_method", "")
+        error = None
+        amounts = []
+        if not name:
+            error = "Customer name is required."
+        elif len(phone) != 10 or not phone.isascii() or not phone.isdigit():
+            error = "Phone number must contain exactly 10 digits."
+        elif payment_method not in ALLOWED_PAYMENT_METHODS:
+            error = "Choose a valid payment method."
+        elif not descriptions or len(descriptions) != len(prices):
+            error = "Add at least one alteration with a description and price."
+        else:
+            for entry in entries:
+                try:
+                    amount = Decimal(entry["price"]).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+                    if not amount.is_finite() or amount <= 0 or not isfinite(float(amount)):
+                        raise InvalidOperation
+                except (InvalidOperation, ValueError, OverflowError):
+                    error = "Each alteration must have a valid price greater than zero."
+                    break
+                if not entry["description"].strip():
+                    error = "Describe each alteration."
+                    break
+                amounts.append(amount)
+        if error:
+            flash(error, "error")
+            return render_template("alteration_bill.html", entries=entries or [{"description": "", "price": ""}],
+                                   payment_methods=sorted(ALLOWED_PAYMENT_METHODS)), 400
+
+        total = float(sum(amounts))
+        db = get_db()
+        with db:
+            bill_number = get_next_bill_number(db)
+            cursor = db.execute(
+                "INSERT INTO bills (bill_number, bill_type, customer_name, customer_phone, "
+                "subtotal, total, payment_method, payment_breakdown_json) VALUES (?, 'alteration', ?, ?, ?, ?, ?, ?)",
+                (bill_number, name, phone, total, total, payment_method,
+                 json.dumps([{"method": payment_method, "amount": total}])),
+            )
+            bill_id = cursor.lastrowid
+            db.executemany(
+                "INSERT INTO alteration_items (bill_id, description, price) VALUES (?, ?, ?)",
+                [(bill_id, entry["description"].strip(), float(amount))
+                 for entry, amount in zip(entries, amounts)],
+            )
+            upsert_customer(db, name, phone)
+        log_update("Alteration Bill Created", f"Bill {bill_number} - Rs.{total:.2f} - {name}", "billing")
+        return redirect(url_for("bill_detail", bill_id=bill_id))
+    return render_template("alteration_bill.html", entries=entries,
+                           payment_methods=sorted(ALLOWED_PAYMENT_METHODS))
 
 
 # ── Dashboard ────────────────────────────────────────────────────────────
