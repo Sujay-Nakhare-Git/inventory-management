@@ -85,7 +85,7 @@
             <tbody>
                 {% for item in sold_items %}
                 <tr>
-                    <td>{{ item.bill_number or '-' }}</td>
+                    <td><a href="{{ url_for('bill_detail', bill_id=item.bill_id) }}">{{ item.bill_number or '#' ~ item.bill_id }}</a></td>
                     <td>{{ item.created_at | istdatetime }}</td>
                     <td>{{ item.sku or '-' }}{% if item.sku == product.sku %} <span class="badge badge-info">This item</span>{% endif %}</td>
                     <td>{{ item.size or '-' }}</td>

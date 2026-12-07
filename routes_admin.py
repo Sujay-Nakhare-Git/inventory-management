@@ -31,7 +31,7 @@ def admin_price_lookup():
         ).fetchone()
         if product:
             rows = db.execute(
-                "SELECT b.bill_number, b.created_at, COALESCE(p.sku, bi.product_name) AS sku, "
+                "SELECT b.id AS bill_id, b.bill_number, b.created_at, COALESCE(p.sku, bi.product_name) AS sku, "
                 "p.size, bi.quantity, bi.unit_price, bi.discount_percent, "
                 "bi.discount_amount, bi.total_price "
                 "FROM bill_items bi "

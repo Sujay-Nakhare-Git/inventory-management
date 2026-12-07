@@ -158,7 +158,19 @@ class PriceLookupTests(unittest.TestCase):
         self.assertIn("157.50", html)
         self.assertNotIn("G003", html)
         self.assertIn("G004", html)
+        self.assertIn('<a href="/bills/4">G004</a>', html)
+        self.assertIn('<a href="/bills/2">G002</a>', html)
+        self.assertIn('<a href="/bills/1">G001</a>', html)
         self.assertIn("Sales and exchange replacements", html)
+
+    def test_bill_link_uses_id_when_bill_number_is_missing(self):
+        self.db.execute("INSERT INTO bills VALUES (42, NULL, 'sale', 'Cash', '2026-12-01')")
+        self.db.execute(
+            "INSERT INTO bill_items (bill_id, product_id, quantity, unit_price, total_price) "
+            "VALUES (42, 1, 1, 175, 175)"
+        )
+        html, _ = self.lookup()
+        self.assertIn('<a href="/bills/42">#42</a>', html)
 
     def test_unlinked_item_shows_only_its_own_sales(self):
         self.db.execute("INSERT INTO products (id, sku, size, product_group_id) VALUES (2, 'KUR-002', 'L', NULL)")

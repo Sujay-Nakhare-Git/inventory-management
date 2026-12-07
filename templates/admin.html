@@ -7,15 +7,6 @@
 </div>
 
 <div class="stats-grid">
-    {% if can('alteration_summary') %}
-    <div class="card stat-card stat-blue" style="text-align:left;">
-        <div class="card-title">Alteration Summary</div>
-        <p class="page-desc">Monthly and all-time alteration income and bills.</p>
-        <div style="margin-top:1rem;">
-            <a href="{{ url_for('admin_alteration_summary') }}" class="btn btn-primary">Open Alteration Summary</a>
-        </div>
-    </div>
-    {% endif %}
 
     {% if can('daily_summary') %}
     <div class="card stat-card stat-blue" style="text-align:left;">
@@ -37,22 +28,12 @@
     </div>
     {% endif %}
 
-    {% if can('refunds') %}
-    <div class="card stat-card stat-coral" style="text-align:left;">
-        <div class="card-title">🔄 Refund Details</div>
-        <p class="page-desc">Review refunds and exchanges processed across bills.</p>
+    {% if can('alteration_summary') %}
+    <div class="card stat-card stat-blue" style="text-align:left;">
+        <div class="card-title">Alteration Summary</div>
+        <p class="page-desc">Monthly and all-time alteration income and bills.</p>
         <div style="margin-top:1rem;">
-            <a href="{{ url_for('refunds_list') }}" class="btn btn-primary">Open Refund Details</a>
-        </div>
-    </div>
-    {% endif %}
-
-    {% if can('expenses') %}
-    <div class="card stat-card stat-gold" style="text-align:left;">
-        <div class="card-title">💸 Expenses</div>
-        <p class="page-desc">Manage operational expenses and keep business costs updated.</p>
-        <div style="margin-top:1rem;">
-            <a href="{{ url_for('expenses') }}" class="btn btn-primary">Open Expenses</a>
+            <a href="{{ url_for('admin_alteration_summary') }}" class="btn btn-primary">Open Alteration Summary</a>
         </div>
     </div>
     {% endif %}
@@ -67,12 +48,12 @@
     </div>
     {% endif %}
 
-    {% if can('store_credits') %}
-    <div class="card stat-card" style="text-align:left;border:2px solid #9b59b6;">
-        <div class="card-title">💳 Store Credits</div>
-        <p class="page-desc">Manage customer store credits, balances, and transaction history.</p>
+    {% if can('refunds') %}
+    <div class="card stat-card stat-coral" style="text-align:left;">
+        <div class="card-title">🔄 Refund Details</div>
+        <p class="page-desc">Review refunds and exchanges processed across bills.</p>
         <div style="margin-top:1rem;">
-            <a href="{{ url_for('store_credits') }}" class="btn btn-primary" style="background:#9b59b6;border-color:#9b59b6;">Open Store Credits</a>
+            <a href="{{ url_for('refunds_list') }}" class="btn btn-primary">Open Refund Details</a>
         </div>
     </div>
     {% endif %}
@@ -96,6 +77,27 @@
         </div>
     </div>
     {% endif %}
+
+    {% if can('expenses') %}
+    <div class="card stat-card stat-gold" style="text-align:left;">
+        <div class="card-title">💸 Expenses</div>
+        <p class="page-desc">Manage operational expenses and keep business costs updated.</p>
+        <div style="margin-top:1rem;">
+            <a href="{{ url_for('expenses') }}" class="btn btn-primary">Open Expenses</a>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if can('store_credits') %}
+    <div class="card stat-card" style="text-align:left;border:2px solid #9b59b6;">
+        <div class="card-title">💳 Store Credits</div>
+        <p class="page-desc">Manage customer store credits, balances, and transaction history.</p>
+        <div style="margin-top:1rem;">
+            <a href="{{ url_for('store_credits') }}" class="btn btn-primary" style="background:#9b59b6;border-color:#9b59b6;">Open Store Credits</a>
+        </div>
+    </div>
+    {% endif %}
+
 
     {% if can('dead_stock') %}
     <div class="card stat-card stat-gold" style="text-align:left;">
@@ -147,15 +149,6 @@
     </div>
     {% endif %}
 
-    {% if can('customers') %}
-    <div class="card stat-card stat-blue" style="text-align:left;">
-        <div class="card-title">👤 Customers</div>
-        <p class="page-desc">View customers, contact numbers, bill history, and total purchase value.</p>
-        <div style="margin-top:1rem;">
-            <a href="{{ url_for('customers') }}" class="btn btn-primary">Open Customers</a>
-        </div>
-    </div>
-    {% endif %}
 
     {% if can('vendor_summary') %}
     <div class="card stat-card stat-gold" style="text-align:left;">
@@ -167,6 +160,15 @@
     </div>
     {% endif %}
 
+    {% if can('customers') %}
+    <div class="card stat-card stat-blue" style="text-align:left;">
+        <div class="card-title">👤 Customers</div>
+        <p class="page-desc">View customers, contact numbers, bill history, and total purchase value.</p>
+        <div style="margin-top:1rem;">
+            <a href="{{ url_for('customers') }}" class="btn btn-primary">Open Customers</a>
+        </div>
+    </div>
+    {% endif %}
 
     {% if can('sales_exhibition') %}
     <div class="card stat-card" style="text-align:left;border:2px solid #e74c3c;">
